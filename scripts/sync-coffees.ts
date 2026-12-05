@@ -35,6 +35,11 @@ async function syncCoffees() {
   const raw = await res.json()
   const coffees = z.array(CoffeeBagSchema).parse(raw)
 
+  // The API returns bags oldest-first; the list pages ("Newer" / "Older")
+  // and the home page expect newest-first. Migrated bags share a createdAt,
+  // so fall back to id.
+  coffees.sort((a, b) => b.createdAt - a.createdAt || b.id - a.id)
+
   mkdirSync(OUT_DIR, { recursive: true })
 
   // Write index (lightweight — only what the list page needs)
